@@ -72,10 +72,9 @@ pub enum PieceColor {
     White,
     Black,
 }
-}
 
 // Types of moves.
-enum MoveType {
+pub enum MoveType {
     Quiet,
     DoublePawnPush,
     KsideCastle,
@@ -91,9 +90,10 @@ enum MoveType {
     RookPromoteCapture,
     QueenPromoteCapture,
 }
+}
 
 // A chess move.
-struct Move {
+pub struct Move {
     move_type: MoveType,
     from: Square,
     to: Square,
