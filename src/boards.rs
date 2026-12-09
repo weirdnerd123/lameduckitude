@@ -167,6 +167,7 @@ impl Position {
         (0x0101010101010101 as u64) << (sq as u8 & 7)
     }
     fn diag_mask(sq: Square) -> BitBoard {
+        // A mask that has everything in the same diagonal as a square.
         let maindia: u64 = 0x8040201008040201;
         let diag: i32 = (8 * (sq.clone() as u8 & 7) - (sq.clone() as u8 & 56)).into();
         let nort: i32 = -diag & (diag >> 31);
@@ -174,6 +175,7 @@ impl Position {
         (maindia >> sout) << nort
     }
     fn anti_diag_mask(sq: Square) -> BitBoard {
+        // A mask that has everything in the same anti-diagonal as a square.
         let maindia: u64 = 0x0102040810204080;
         let diag: i32 = (56 - 8 * (sq.clone() as u8 & 7) - (sq.clone() as u8 & 56)).into();
         let nort: i32 = -diag & (diag >> 31);
@@ -181,6 +183,7 @@ impl Position {
         (maindia >> sout) << nort
     }
     fn line_mask(sq: Square, line: Line) -> BitBoard {
+        // Uses the last few functions to mask different types of lines.
         match line {
             Line::Rank => Position::rank_mask(sq),
             Line::File => Position::file_mask(sq),
@@ -189,6 +192,7 @@ impl Position {
         }
     }
     fn ray_mask(sq: Square, dir: Direction) -> BitBoard {
+        // A mask that has everything in the same ray as a square (sq), with a direction (dir).
         let (negpos, line) = dir.get_negative_positive_line();
         let line_mask = Position::line_mask(sq.clone(), line);
         match negpos {
@@ -199,6 +203,7 @@ impl Position {
         }
     }
     fn get_ray_attacks(&self, sq: Square, dir: Direction) -> BitBoard {
+        // Find what rays are attacking, considering blockers.
         let mut attacks: BitBoard = Position::ray_mask(sq, dir.clone());
         let blockers: BitBoard = attacks & self.occupied();
         let (negpos, _) = dir.get_negative_positive_line();
