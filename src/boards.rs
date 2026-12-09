@@ -280,11 +280,8 @@ impl Position {
         };
         let fen_split: Vec<&str> = fen.split(' ').collect();
         let board: Vec<(usize, Vec<(usize, char)>)> = fen_split[0]
-            .chars()
-            .rev()
-            .into_iter()
-            .collect::<String>()
             .split('/')
+            .rev()
             .into_iter()
             .map(|x| {
                 x.chars()
