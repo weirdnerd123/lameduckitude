@@ -307,6 +307,7 @@ impl Position {
                 position.en_passant_file = Some(x as u8);
             }
         }
+        position.half_move_clock = fen_split[4].parse::<u8>().unwrap();
         position
     }
 }
