@@ -279,7 +279,11 @@ impl Position {
             .enumerate()
             .collect();
         for (ranki, rank) in board {
-            for (filei, file) in rank {
+            for (filei, ch) in rank {
+                if Self::char_represents_piece(ch) {
+                    let (t, c) = Self::get_type_color_from_char(ch);
+                    
+                }
             }
         }
         position
