@@ -5,6 +5,6 @@ fn main() {
     let starting = Position::create_from_fen(String::from(
         "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
     ));
-    let m = starting.occupied();
+    let m = starting.piece_type_mask(PieceType::Knight);
     m.print_bitboard();
 }
