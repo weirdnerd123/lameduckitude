@@ -163,10 +163,10 @@ impl Position {
     }
     fn ray_mask(sq: Square, dir: Direction) -> BitBoard {
         let (negpos, line) = dir.get_negative_positive_line();
-        let line_mask = Position::line_mask(sq, line);
+        let line_mask = Position::line_mask(sq.clone(), line);
         match negpos {
-            PositiveNegative::Positive => line_mask & ((-2i64).cast_unsigned() << sq as u8)
-            PositiveNegative::Negative => line_mask & ((1i64.cast_unsigned() << sq as u8) - 1)
+            PositiveNegative::Positive => line_mask & ((-2i64).cast_unsigned() << sq.clone() as u8),
+            PositiveNegative::Negative => line_mask & ((1i64.cast_unsigned() << sq.clone() as u8) - 1)
         }
     }
 }
