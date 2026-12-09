@@ -249,7 +249,7 @@ impl Position {
     }
     pub fn create_from_fen(fen: String) -> Self {
         let fen_split: Vec<&str> = fen.split(' ').collect();
-        let board: Vec<Vec<(u32, char)>> = fen_split[0].split('/').into_iter().map(|x| {
+        let board: Vec<(usize, Vec<(u32, char)>)> = fen_split[0].split('/').into_iter().map(|x| {
             x.chars().scan(0, |state, y| {
                 let cur_state = *state;
                 if let Some(inc) = y.to_digit(10) {
@@ -259,7 +259,7 @@ impl Position {
                 }
                 Some((cur_state, y))
             }).collect()
-        }).collect();
+        }).enumerate().collect();
     }
 }
 
