@@ -248,7 +248,7 @@ impl Position {
         )
     }
     fn char_represents_piece(c: char) -> bool {
-        "kqrbnpKQRBNP".contains(&c)
+        "kqrbnpKQRBNP".contains(c)
     }
     pub fn create_from_fen(fen: String) -> Self {
         let fen_split: Vec<&str> = fen.split(' ').collect();
