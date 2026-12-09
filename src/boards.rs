@@ -283,7 +283,8 @@ impl Position {
                 let sq = Square::from_rank_file(ranki, filei);
                 if Self::char_represents_piece(ch) {
                     let (t, c) = Self::get_type_color_from_char(ch);
-                    position.by_color[c as usize] |= Self::square_mask(sq);
+                    position.by_color[c as usize] |= Self::square_mask(sq.clone());
+                    position.by_type[t as usize] |= Self::square_mask(sq.clone());
                 }
             }
         }
