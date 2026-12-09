@@ -35,17 +35,44 @@ struct Position {
     by_type: [BitBoard; 6]
 }
 
+macro_rules! indexed_enum {
+    (enum $name:ident {
+        $($var:ident),*
+    }) => {
+        #[derive(Clone)]
+        enum $name {
+            $($var),*
+        }
+
+        impl $name {
+            const NUM: usize = [$(Self::$var),*].len();
+            
+            fn try_index(index: usize) -> Option<Self> {
+                match index {
+                    $(x if x == Self::$var as usize => Some(Self::$var),)*
+                    _ => None
+                }
+            }
+
+            fn index(index: usize) -> Self {
+                Self::try_index(index).unwrap()
+            }
+        }
+    }
+}
+
 // Squares on a chessboard.
-#[derive(Clone)]
-enum Square {
-    A1, B1, C1, D1, E1, F1, G1, H1,
-    A2, B2, C2, D2, E2, F2, G2, H2,
-    A3, B3, C3, D3, E3, F3, G3, H3,
-    A4, B4, C4, D4, E4, F4, G4, H4,
-    A5, B5, C5, D5, E5, F5, G5, H5,
-    A6, B6, C6, D6, E6, F6, G6, H6,
-    A7, B7, C7, D7, E7, F7, G7, H7,
-    A8, B8, C8, D8, E8, F8, G8, H8
+indexed_enum! {
+    enum Square {
+        A1, B1, C1, D1, E1, F1, G1, H1,
+        A2, B2, C2, D2, E2, F2, G2, H2,
+        A3, B3, C3, D3, E3, F3, G3, H3,
+        A4, B4, C4, D4, E4, F4, G4, H4,
+        A5, B5, C5, D5, E5, F5, G5, H5,
+        A6, B6, C6, D6, E6, F6, G6, H6,
+        A7, B7, C7, D7, E7, F7, G7, H7,
+        A8, B8, C8, D8, E8, F8, G8, H8
+    }
 }
 
 // Types of moves.
@@ -74,15 +101,16 @@ struct Move {
 }
 
 // A direction.
+#[derive(Clone)]
 enum Direction {
-    nowe,
-    nort,
-    noea,
-    west,
-    east,
-    sowe,
-    sout,
-    soea
+    NoWe,
+    Nort,
+    NoEa,
+    West,
+    East,
+    SoWe,
+    Sout,
+    SoEa
 }
 
 enum Line {
@@ -97,34 +125,30 @@ enum PositiveNegative {
     Negative
 }
 
-impl Square {
-    const NUM: usize = 64;
-}
-
 impl Direction {
     fn get_ind(&self) -> i8 {
         match self {
-            Direction::nowe => 7,
-            Direction::nort => 8,
-            Direction::noea => 9,
-            Direction::west => -1,
-            Direction::east => 1,
-            Direction::sowe => -9,
-            Direction::sout => -8,
-            Direction::soea => -7
+            Direction::NoWe => 7,
+            Direction::Nort => 8,
+            Direction::NoEa => 9,
+            Direction::West => -1,
+            Direction::East => 1,
+            Direction::SoWe => -9,
+            Direction::Sout => -8,
+            Direction::SoEa => -7
         }
     }
     fn get_negative_positive_line(&self) -> (PositiveNegative, Line) {
         use self::{Line::*,PositiveNegative::*,Direction::*};
         match self {
-            west => (Negative, Rank),
-            east => (Positive, Rank),
-            nort => (Positive, File),
-            sout => (Negative, File),
-            nowe => (Positive, AntiDiagonal),
-            soea => (Negative, AntiDiagonal),
-            noea => (Positive, Diagonal),
-            sowe => (Negative, Diagonal)
+            West => (Negative, Rank),
+            East => (Positive, Rank),
+            Nort => (Positive, File),
+            Sout => (Negative, File),
+            NoWe => (Positive, AntiDiagonal),
+            SoEa => (Negative, AntiDiagonal),
+            NoEa => (Positive, Diagonal),
+            SoWe => (Negative, Diagonal)
         }
     }
 }
@@ -168,5 +192,21 @@ impl Position {
             PositiveNegative::Positive => line_mask & ((-2i64).cast_unsigned() << sq.clone() as u8),
             PositiveNegative::Negative => line_mask & ((1i64.cast_unsigned() << sq.clone() as u8) - 1)
         }
+    }
+    fn get_positive_ray_attacks(&self, sq: Square, dir: Direction) -> BitBoard {
+        let mut attacks: BitBoard = Position::ray_mask(sq, dir.clone());
+        let blockers: BitBoard = attacks & self.occupied();
+        if let Some(blocker_square) = blockers.lowest_one() {
+            attacks ^= Position::ray_mask(Square::index(blocker_square as usize), dir.clone());
+        }
+        attacks
+    }
+    fn get_negative_ray_attacks(&self, sq: Square, dir: Direction) -> BitBoard {
+        let mut attacks: BitBoard = Position::ray_mask(sq, dir.clone());
+        let blockers: BitBoard = attacks & self.occupied();
+        if let Some(blocker_square) = blockers.highest_one() {
+            attacks ^= Position::ray_mask(Square::index(blocker_square as usize), dir.clone());
+        }
+        attacks
     }
 }
