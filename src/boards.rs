@@ -127,6 +127,7 @@ enum PositiveNegative {
 
 impl Direction {
     fn get_ind(&self) -> i8 {
+        // Get the bit-index offset of each direction.
         match self {
             Direction::NoWe => 7,
             Direction::Nort => 8,
@@ -139,6 +140,7 @@ impl Direction {
         }
     }
     fn get_negative_positive_line(&self) -> (PositiveNegative, Line) {
+        // Get whether a direction is negative or positive, and what line it's a part of.
         use self::{Direction::*, Line::*, PositiveNegative::*};
         match self {
             West => (Negative, Rank),
