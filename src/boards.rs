@@ -1,4 +1,4 @@
-use std::ops::Not;
+use std::ops::{Not, Index};
 
 // BitBoard type; each one of the 64 squares is on or off.
 type BitBoard = u64;
@@ -330,6 +330,23 @@ impl Position {
         position
     }
 }
+
+impl Index<PieceColor> for Position {
+    type Output = BitBoard;
+
+    fn index(&self, index: PieceColor) -> &Self::Output {
+        &self.by_color[index as usize]
+    }
+}
+
+impl Index<PieceType> for Position {
+    type Output = BitBoard;
+
+    fn index(&self, index: PieceType) -> &Self::Output {
+        &self.by_type[index as usize]
+    }
+}
+
 pub trait PrintBitboard {
     fn print_bitboard(self);
 }
