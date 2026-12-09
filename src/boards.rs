@@ -288,6 +288,11 @@ impl Position {
                 }
             }
         }
+        position.turn = match fen_split[1].chars().next().unwrap() {
+            'w' => PieceColor::White,
+            'b' => PieceColor::Black,
+            _ => panic!()
+        };
         position
     }
 }
