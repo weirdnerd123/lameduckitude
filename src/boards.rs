@@ -260,7 +260,7 @@ impl Position {
             by_type: [0; 6]
         };
         let fen_split: Vec<&str> = fen.split(' ').collect();
-        let board: Vec<(usize, Vec<(u32, char)>)> = fen_split[0]
+        let board: Vec<(usize, Vec<(usize, char)>)> = fen_split[0]
             .split('/')
             .into_iter()
             .map(|x| {
@@ -272,7 +272,7 @@ impl Position {
                         } else {
                             *state += 1;
                         }
-                        Some((cur_state, y))
+                        Some((cur_state as usize, y))
                     })
                     .collect()
             })
@@ -280,6 +280,7 @@ impl Position {
             .collect();
         for (ranki, rank) in board {
             for (filei, ch) in rank {
+                let s = Square::from_rank_file(ranki, filei);
                 if Self::char_represents_piece(ch) {
                     let (t, c) = Self::get_type_color_from_char(ch);
                     
