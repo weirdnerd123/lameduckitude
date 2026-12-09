@@ -251,6 +251,14 @@ impl Position {
         "kqrbnpKQRBNP".contains(c)
     }
     pub fn create_from_fen(fen: String) -> Self {
+        let position = Position {
+            castle_rights: [false; 4],
+            en_passant_file: None,
+            turn: PieceColor::White,
+            half_move_clock: 0,
+            by_color: [0; 2],
+            by_type: [0; 6]
+        };
         let fen_split: Vec<&str> = fen.split(' ').collect();
         let board: Vec<(usize, Vec<(u32, char)>)> = fen_split[0]
             .split('/')
@@ -274,6 +282,7 @@ impl Position {
             for (filei, file) in rank {
             }
         }
+        position
     }
 }
 
