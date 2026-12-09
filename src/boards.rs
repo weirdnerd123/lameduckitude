@@ -257,7 +257,7 @@ impl Position {
             turn: PieceColor::White,
             half_move_clock: 0,
             by_color: [0; 2],
-            by_type: [0; 6]
+            by_type: [0; 6],
         };
         let fen_split: Vec<&str> = fen.split(' ').collect();
         let board: Vec<(usize, Vec<(usize, char)>)> = fen_split[0]
@@ -291,14 +291,14 @@ impl Position {
         position.turn = match fen_split[1].chars().next().unwrap() {
             'w' => PieceColor::White,
             'b' => PieceColor::Black,
-            _ => panic!()
+            _ => panic!(),
         };
         for i in fen_split[2].chars() {
             match i {
-                'K' => { position.castle_rights[0] = true },
-                'Q' => { position.castle_rights[1] = true },
-                'k' => { position.castle_rights[2] = true },
-                'q' => { position.castle_rights[3] = true },
+                'K' => position.castle_rights[0] = true,
+                'Q' => position.castle_rights[1] = true,
+                'k' => position.castle_rights[2] = true,
+                'q' => position.castle_rights[3] = true,
                 _ => {}
             }
         }
@@ -311,10 +311,15 @@ impl Position {
         position
     }
 }
+pub trait PrintBitboard {
+    fn print_bitboard(self);
+}
 
-pub fn print_bitboard(b: BitBoard) {
-    let bytes = b.to_be_bytes();
-    for byte in bytes {
-        println!("{:08b}", byte.reverse_bits());
+impl PrintBitboard for BitBoard {
+    fn print_bitboard(self) {
+        let bytes = self.to_be_bytes();
+        for byte in bytes {
+            println!("{:08b}", byte.reverse_bits());
+        }
     }
 }

@@ -1,6 +1,7 @@
 mod boards;
+use boards::{Position, PrintBitboard, Square};
 
 fn main() {
-    let m = boards::Position::file_mask(boards::Square::C2);
-    boards::print_bitboard(m);
+    let m = Position::file_mask(Square::C2);
+    m.print_bitboard();
 }
