@@ -225,7 +225,7 @@ impl Position {
         }
         attacks
     }
-    pub fn square_mask(&self, sq: Square) -> BitBoard {
+    pub fn square_mask(sq: Square) -> BitBoard {
         (1 as u64) << (sq as u64)
     }
     fn get_type_color_from_char(c: char) -> (PieceType, PieceColor) {
@@ -251,7 +251,7 @@ impl Position {
         "kqrbnpKQRBNP".contains(c)
     }
     pub fn create_from_fen(fen: String) -> Self {
-        let position = Position {
+        let mut position = Position {
             castle_rights: [false; 4],
             en_passant_file: None,
             turn: PieceColor::White,
@@ -280,10 +280,10 @@ impl Position {
             .collect();
         for (ranki, rank) in board {
             for (filei, ch) in rank {
-                let s = Square::from_rank_file(ranki, filei);
+                let sq = Square::from_rank_file(ranki, filei);
                 if Self::char_represents_piece(ch) {
                     let (t, c) = Self::get_type_color_from_char(ch);
-                    
+                    position.by_color[c as usize] |= Self::square_mask(sq);
                 }
             }
         }
