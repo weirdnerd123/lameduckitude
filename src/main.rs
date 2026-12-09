@@ -1,8 +1,10 @@
 mod boards;
-use boards::{Position, PrintBitboard, Square};
+use boards::{PieceColor, PieceType, Position, PrintBitboard, Square};
 
 fn main() {
-    let starting = Position::create_from_fen(String::from("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"));
-    let m = Position::file_mask(Square::C2);
+    let starting = Position::create_from_fen(String::from(
+        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    ));
+    let m = starting.occupied();
     m.print_bitboard();
 }
