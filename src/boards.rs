@@ -1,3 +1,5 @@
+use std::ops::Not;
+
 // BitBoard type; each one of the 64 squares is on or off.
 type BitBoard = u64;
 
@@ -92,6 +94,17 @@ pub enum MoveType {
     RookPromoteCapture,
     QueenPromoteCapture
 }
+}
+
+impl Not for PieceColor {
+    type Output = Self;
+
+    fn not(self) -> Self::Output {
+        match self {
+            PieceColor::White => PieceColor::Black,
+            PieceColor::Black => PieceColor::White,
+        }
+    }
 }
 
 impl Square {
