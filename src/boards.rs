@@ -1,4 +1,4 @@
-use std::ops::{Not, Index};
+use std::ops::{Index, Not};
 
 // BitBoard type; each one of the 64 squares is on or off.
 type BitBoard = u64;
@@ -26,7 +26,7 @@ macro_rules! indexed_enum {
     ($(pub enum $name:ident {
         $($var:ident),*
     })*) => {$(
-        #[derive(Clone)]
+        #[derive(Clone, Debug)]
         pub enum $name {
             $($var),*
         }
@@ -34,14 +34,14 @@ macro_rules! indexed_enum {
         impl $name {
             const NUM: usize = [$(Self::$var),*].len();
 
-            fn try_index(index: usize) -> Option<Self> {
+            pub fn try_index(index: usize) -> Option<Self> {
                 match index {
                     $(x if x == Self::$var as usize => Some(Self::$var),)*
                     _ => None
                 }
             }
 
-            fn index(index: usize) -> Self {
+            pub fn index(index: usize) -> Self {
                 Self::try_index(index).unwrap()
             }
         }
@@ -280,6 +280,10 @@ impl Position {
         };
         let fen_split: Vec<&str> = fen.split(' ').collect();
         let board: Vec<(usize, Vec<(usize, char)>)> = fen_split[0]
+            .chars()
+            .rev()
+            .into_iter()
+            .collect::<String>()
             .split('/')
             .into_iter()
             .map(|x| {
