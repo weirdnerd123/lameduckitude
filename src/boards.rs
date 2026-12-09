@@ -23,7 +23,7 @@ pub struct Position {
 macro_rules! indexed_enum {
     ($(pub enum $name:ident {
         $($var:ident),*
-    })) => {$(
+    })*) => {$(
         #[derive(Clone)]
         pub enum $name {
             $($var),*
@@ -58,19 +58,21 @@ pub enum Square {
     A7, B7, C7, D7, E7, F7, G7, H7,
     A8, B8, C8, D8, E8, F8, G8, H8
 }
+
 // Possible types of chess pieces.
 pub enum PieceType {
+    King,
     Queen,
     Rook,
     Bishop,
     Knight,
-    Pawn,
+    Pawn
 }
 
 // Colors of chess pieces.
 pub enum PieceColor {
     White,
-    Black,
+    Black
 }
 
 // Types of moves.
@@ -88,8 +90,14 @@ pub enum MoveType {
     KnightPromoteCapture,
     BishopPromoteCapture,
     RookPromoteCapture,
-    QueenPromoteCapture,
+    QueenPromoteCapture
 }
+}
+
+impl Square {
+    pub fn from_rank_file(rank: usize, file: usize) -> Self {
+        Self::index(((rank as usize) << 3) | file as usize)
+    }
 }
 
 // A chess move.
@@ -157,7 +165,7 @@ impl Direction {
 impl Position {
     pub fn occupied(&self) -> BitBoard {
         // Get a bitboard of all occupied squares.
-        self.by_color[PieceColor::WHITE as usize] | self.by_color[PieceColor::BLACK as usize]
+        self.by_color[PieceColor::White as usize] | self.by_color[PieceColor::Black as usize]
     }
     pub fn rank_mask(sq: Square) -> BitBoard {
         // A mask that has everything in the same rank as a square.
@@ -222,7 +230,7 @@ impl Position {
     }
     fn get_type_color_from_char(c: char) -> (PieceType, PieceColor) {
         let clr = c.is_lowercase();
-        let pct = c.to_lowercase();
+        let pct = c.to_lowercase().collect::<Vec<char>>()[0];
         (
             match pct {
                 'k' => PieceType::King,
@@ -239,7 +247,20 @@ impl Position {
             },
         )
     }
-    pub fn create_from_fen(fen: String) -> BitBoard {}
+    pub fn create_from_fen(fen: String) -> Self {
+        let fen_split: Vec<&str> = fen.split(' ').collect();
+        let board: Vec<Vec<(u32, char)>> = fen_split[0].split('/').into_iter().map(|x| {
+            x.chars().scan(0, |state, y| {
+                let cur_state = *state;
+                if let Some(inc) = y.to_digit(10) {
+                    *state += inc;
+                } else {
+                    *state += 1;
+                }
+                Some((cur_state, y))
+            }).collect()
+        }).collect();
+    }
 }
 
 pub fn print_bitboard(b: BitBoard) {
