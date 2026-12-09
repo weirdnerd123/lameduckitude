@@ -260,6 +260,11 @@ impl Position {
                 Some((cur_state, y))
             }).collect()
         }).enumerate().collect();
+        for (i, rank) in board {
+            for (j, file) in rank) {
+                
+            }
+        }
     }
 }
 
