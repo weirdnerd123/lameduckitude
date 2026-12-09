@@ -219,3 +219,10 @@ impl Position {
         attacks
     }
 }
+
+fn print_bitboard(b: BitBoard) {
+    let bytes = b.to_be_bytes();
+    for byte in bytes {
+        println!("{byte:08b}");
+    }
+}
