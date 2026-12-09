@@ -167,6 +167,12 @@ impl Position {
         // Get a bitboard of all occupied squares.
         self.by_color[PieceColor::White as usize] | self.by_color[PieceColor::Black as usize]
     }
+    pub fn piece_type_mask(&self, t: PieceType) -> BitBoard {
+        self.by_type[t as usize]
+    }
+    pub fn piece_color_mask(&self, c: PieceColor) -> BitBoard {
+        self.by_color[c as usize]
+    }
     pub fn rank_mask(sq: Square) -> BitBoard {
         // A mask that has everything in the same rank as a square.
         (0xff as u64) << (sq as u64 & 56)
