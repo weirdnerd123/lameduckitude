@@ -247,22 +247,31 @@ impl Position {
             },
         )
     }
+    fn char_represents_piece(c: char) -> bool {
+        "kqrbnpKQRBNP".contains(&c)
+    }
     pub fn create_from_fen(fen: String) -> Self {
         let fen_split: Vec<&str> = fen.split(' ').collect();
-        let board: Vec<(usize, Vec<(u32, char)>)> = fen_split[0].split('/').into_iter().map(|x| {
-            x.chars().scan(0, |state, y| {
-                let cur_state = *state;
-                if let Some(inc) = y.to_digit(10) {
-                    *state += inc;
-                } else {
-                    *state += 1;
-                }
-                Some((cur_state, y))
-            }).collect()
-        }).enumerate().collect();
-        for (i, rank) in board {
-            for (j, file) in rank {
-                
+        let board: Vec<(usize, Vec<(u32, char)>)> = fen_split[0]
+            .split('/')
+            .into_iter()
+            .map(|x| {
+                x.chars()
+                    .scan(0, |state, y| {
+                        let cur_state = *state;
+                        if let Some(inc) = y.to_digit(10) {
+                            *state += inc;
+                        } else {
+                            *state += 1;
+                        }
+                        Some((cur_state, y))
+                    })
+                    .collect()
+            })
+            .enumerate()
+            .collect();
+        for (ranki, rank) in board {
+            for (filei, file) in rank {
             }
         }
     }
