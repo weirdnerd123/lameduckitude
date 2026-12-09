@@ -1,23 +1,8 @@
 // BitBoard type; each one of the 64 squares is on or off.
 type BitBoard = u64;
 
-// Possible types of chess pieces.
-enum PieceType {
-    QUEEN,
-    ROOK,
-    BISHOP,
-    KNIGHT,
-    PAWN,
-}
-
-// Colors of chess pieces.
-enum PieceColor {
-    WHITE,
-    BLACK,
-}
-
 // A chess position.
-struct Position {
+pub struct Position {
     // Castling rights:
     // [ whether white can kingside castle, whether white can queenside castle, whether black
     // can kingside castle, whether black can queenside castle ].
@@ -36,11 +21,11 @@ struct Position {
 }
 
 macro_rules! indexed_enum {
-    (enum $name:ident {
+    ($(pub enum $name:ident {
         $($var:ident),*
-    }) => {
+    })) => {$(
         #[derive(Clone)]
-        enum $name {
+        pub enum $name {
             $($var),*
         }
 
@@ -58,12 +43,12 @@ macro_rules! indexed_enum {
                 Self::try_index(index).unwrap()
             }
         }
-    }
+    )*}
 }
 
-// Squares on a chessboard.
 indexed_enum! {
-    enum Square {
+// A square on a chess board.
+    pub enum Square {
         A1, B1, C1, D1, E1, F1, G1, H1,
         A2, B2, C2, D2, E2, F2, G2, H2,
         A3, B3, C3, D3, E3, F3, G3, H3,
@@ -73,6 +58,20 @@ indexed_enum! {
         A7, B7, C7, D7, E7, F7, G7, H7,
         A8, B8, C8, D8, E8, F8, G8, H8
     }
+// Possible types of chess pieces.
+pub enum PieceType {
+    Queen,
+    Rook,
+    Bishop,
+    Knight,
+    Pawn,
+}
+
+// Colors of chess pieces.
+pub enum PieceColor {
+    White,
+    Black,
+}
 }
 
 // Types of moves.
@@ -156,19 +155,19 @@ impl Direction {
 }
 
 impl Position {
-    fn occupied(&self) -> BitBoard {
+    pub fn occupied(&self) -> BitBoard {
         // Get a bitboard of all occupied squares.
         self.by_color[PieceColor::WHITE as usize] | self.by_color[PieceColor::BLACK as usize]
     }
-    fn rank_mask(sq: Square) -> BitBoard {
+    pub fn rank_mask(sq: Square) -> BitBoard {
         // A mask that has everything in the same rank as a square.
-        (0xff as u64) << (sq as u8 & 56)
+        (0xff as u64) << (sq as u64 & 56)
     }
-    fn file_mask(sq: Square) -> BitBoard {
+    pub fn file_mask(sq: Square) -> BitBoard {
         // A mask that has everything in the same file as a square.
-        (0x0101010101010101 as u64) << (sq as u8 & 7)
+        (0x0101010101010101 as u64) << (sq as u64 & 7)
     }
-    fn diag_mask(sq: Square) -> BitBoard {
+    pub fn diag_mask(sq: Square) -> BitBoard {
         // A mask that has everything in the same diagonal as a square.
         let maindia: u64 = 0x8040201008040201;
         let diag: i32 = (8 * (sq.clone() as u8 & 7) - (sq.clone() as u8 & 56)).into();
@@ -176,7 +175,7 @@ impl Position {
         let sout: i32 = diag & (-diag >> 31);
         (maindia >> sout) << nort
     }
-    fn anti_diag_mask(sq: Square) -> BitBoard {
+    pub fn anti_diag_mask(sq: Square) -> BitBoard {
         // A mask that has everything in the same anti-diagonal as a square.
         let maindia: u64 = 0x0102040810204080;
         let diag: i32 = (56 - 8 * (sq.clone() as u8 & 7) - (sq.clone() as u8 & 56)).into();
@@ -184,7 +183,7 @@ impl Position {
         let sout: i32 = diag & (-diag >> 31);
         (maindia >> sout) << nort
     }
-    fn line_mask(sq: Square, line: Line) -> BitBoard {
+    pub fn line_mask(sq: Square, line: Line) -> BitBoard {
         // Uses the last few functions to mask different types of lines.
         match line {
             Line::Rank => Position::rank_mask(sq),
@@ -193,7 +192,7 @@ impl Position {
             Line::AntiDiagonal => Position::diag_mask(sq),
         }
     }
-    fn ray_mask(sq: Square, dir: Direction) -> BitBoard {
+    pub fn ray_mask(sq: Square, dir: Direction) -> BitBoard {
         // A mask that has everything in the same ray as a square (sq), with a direction (dir).
         let (negpos, line) = dir.get_negative_positive_line();
         let line_mask = Position::line_mask(sq.clone(), line);
@@ -204,7 +203,7 @@ impl Position {
             }
         }
     }
-    fn get_ray_attacks(&self, sq: Square, dir: Direction) -> BitBoard {
+    pub fn get_ray_attacks(&self, sq: Square, dir: Direction) -> BitBoard {
         // Find what rays are attacking, considering blockers.
         let mut attacks: BitBoard = Position::ray_mask(sq, dir.clone());
         let blockers: BitBoard = attacks & self.occupied();
@@ -218,11 +217,34 @@ impl Position {
         }
         attacks
     }
+    pub fn square_mask(&self, sq: Square) -> BitBoard {
+        (1 as u64) << (sq as u64)
+    }
+    fn get_type_color_from_char(c: char) -> (PieceType, PieceColor) {
+        let clr = c.is_lowercase();
+        let pct = c.to_lowercase();
+        (
+            match pct {
+                'k' => PieceType::King,
+                'q' => PieceType::Queen,
+                'r' => PieceType::Rook,
+                'b' => PieceType::Bishop,
+                'n' => PieceType::Knight,
+                'p' => PieceType::Pawn,
+                _ => todo!(),
+            },
+            match clr {
+                true => PieceColor::Black,
+                false => PieceColor::White,
+            },
+        )
+    }
+    pub fn create_from_fen(fen: String) -> BitBoard {}
 }
 
-fn print_bitboard(b: BitBoard) {
+pub fn print_bitboard(b: BitBoard) {
     let bytes = b.to_be_bytes();
     for byte in bytes {
-        println!("{byte:08b}");
+        println!("{:08b}", byte.reverse_bits());
     }
 }
