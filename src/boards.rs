@@ -293,6 +293,15 @@ impl Position {
             'b' => PieceColor::Black,
             _ => panic!()
         };
+        for i in fen_split[2].chars() {
+            match i {
+                'K' => { position.castle_rights[0] = true },
+                'Q' => { position.castle_rights[1] = true },
+                'k' => { position.castle_rights[2] = true },
+                'q' => { position.castle_rights[3] = true },
+                _ => {}
+            }
+        }
         position
     }
 }
