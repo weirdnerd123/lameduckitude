@@ -394,7 +394,7 @@ impl Position {
         mask.move_bitboard(Sout)
     }
     pub fn white_pawn_dbl_push_mask(mask: BitBoard) -> BitBoard {
-        mask.multi_move_bitboard(&[Nort, Nort]) & 0x000000FF00000000
+        mask.multi_move_bitboard(&[Nort, Nort]) & 0x00000000FF000000
     }
     pub fn black_pawn_dbl_push_mask(mask: BitBoard) -> BitBoard {
         mask.multi_move_bitboard(&[Sout, Sout]) & 0x00000000FF000000
