@@ -2,8 +2,8 @@
 use self::{
     CastleType::*, Direction::*, Line::*, Move::*, PieceColor::*, PieceType::*, PositiveNegative::*,
 };
-use std::ops::{Index, IndexMut, Not};
 use crate::squareiter::SquareIter;
+use std::ops::{Index, IndexMut, Not};
 
 // BitBoard type; each one of the 64 squares is on or off.
 pub type BitBoard = u64;
@@ -396,13 +396,13 @@ impl Position {
     pub fn pawn_push_mask(mask: BitBoard, clr: PieceColor) -> BitBoard {
         match clr {
             White => Self::white_pawn_single_push_mask(mask) | Self::white_pawn_dbl_push_mask(mask),
-            Black => Self::black_pawn_single_push_mask(mask) | Self::white_pawn_dbl_push_mask(mask)
+            Black => Self::black_pawn_single_push_mask(mask) | Self::white_pawn_dbl_push_mask(mask),
         }
     }
     pub fn pawn_attack_mask(mask: BitBoard, clr: PieceColor) -> BitBoard {
         match clr {
             White => Self::white_pawn_attack_mask(mask),
-            Black => Self::black_pawn_attack_mask(mask)
+            Black => Self::black_pawn_attack_mask(mask),
         }
     }
     pub fn knight_attacks_mask(mask: BitBoard) -> BitBoard {
@@ -590,7 +590,14 @@ impl Position {
         for sq in pawns {
             let pushes = Self::pawn_push_mask(Self::square_mask(sq), self.turn) & !self.occupied();
             let attacks = Self::pawn_attack_mask(Self::square_mask(sq), self.turn);
-            moves.extend(SquareIter::from(pushes).filter_active().map(|x| Quiet(MoveQuiet { piece_type: Pawn, piece_color: self.turn, from: sq, to: x })));
+            moves.extend(SquareIter::from(pushes).filter_active().map(|x| {
+                Quiet(MoveQuiet {
+                    piece_type: Pawn,
+                    piece_color: self.turn,
+                    from: sq,
+                    to: x,
+                })
+            }));
         }
         moves
     }
