@@ -20,12 +20,17 @@ impl Iterator for SquareIter {
     }
 }
 
-impl TryFrom<BitBoard> for SquareIter {
-    type Error = ();
-    fn try_from(value: BitBoard) -> Result<Self, Self::Error> {
-        Ok(SquareIter {
+impl From<BitBoard> for SquareIter {
+    fn from(value: BitBoard) -> Self {
+        SquareIter {
             data: value,
             cur: 0
-        })
+        }
+    }
+}
+
+impl SquareIter {
+    pub fn filter_active(self) -> std::iter::Filter<SquareIter, impl FnMut(&(Square, bool)) -> bool> {
+        self.clone().filter(|x| x.1)
     }
 }
