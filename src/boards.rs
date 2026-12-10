@@ -349,6 +349,15 @@ impl Position {
     pub fn black_pawn_dbl_push_mask(mask: BitBoard) -> BitBoard {
         mask.multi_move_bitboard(&[Sout, Sout]) & 0x00000000FF000000
     }
+    pub fn knight_attacks_mask(mask: BitBoard) -> BitBoard {
+        let l1 = (mask >> 1) & 0x7f7f7f7f7f7f7f7f;
+        let l2 = (mask >> 2) & 0x3f3f3f3f3f3f3f3f;
+        let r1 = (mask << 1) & 0xfefefefefefefefe;
+        let r2 = (mask << 2) & 0xfcfcfcfcfcfcfcfc;
+        let h1 = l1 | r1;
+        let h2 = l2 | r2;
+        (h1<<16) | (h1>>16) | (h2<<8) | (h2>>8)
+    }
 }
 
 impl Index<PieceColor> for Position {
