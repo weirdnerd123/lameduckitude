@@ -503,6 +503,7 @@ impl Position {
         new_pos = new_pos.move_square(Rook, m.piece_color, rook, rookto);
         new_pos = new_pos.move_square(King, m.piece_color, king, kingto);
         new_pos.set_castle_rights(m.piece_color, false, false);
+        new_pos.half_move_clock += 1;
         new_pos
     }
     pub fn after_capture_move(&self, m: MoveCapture) -> Self {
@@ -516,6 +517,17 @@ impl Position {
         new_pos[m.piece_type] ^= fromto;
         new_pos[m.cap_piece_type] ^= cap;
         new_pos[!m.piece_color] ^= cap;
+        new_pos
+    }
+    pub fn after_promote_move(&self, m: MovePromote) -> Self {
+        let mut new_pos = self.clone();
+        let from = Self::square_mask(m.from);
+        let to = Self::square_mask(m.to);
+        let fromto = from ^ to;
+        new_pos.half_move_clock = 0;
+        new_pos[m.piece_type] ^= from;
+        new_pos[m.piece_color] ^= fromto;
+        new_pos[m.promote_type] ^= to;
         new_pos
     }
     // TODO: implement some variable changes, like turn or the en passant column in a main `after_move` function.
