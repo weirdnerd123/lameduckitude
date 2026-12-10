@@ -178,7 +178,7 @@ impl Direction {
 impl Position {
     pub fn occupied(&self) -> BitBoard {
         // Get a bitboard of all occupied squares.
-        self.by_color[PieceColor::White as usize] | self.by_color[PieceColor::Black as usize]
+        self[PieceColor::White] | self[PieceColor::Black]
     }
     pub fn piece_type_mask(&self, t: PieceType) -> BitBoard {
         self.by_type[t as usize]
