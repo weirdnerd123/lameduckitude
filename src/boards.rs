@@ -1,10 +1,11 @@
 #![allow(dead_code)]
 use std::ops::{Index, IndexMut, Not};
-use self::{Direction::*, PieceType::*, PieceColor::*, PositiveNegative::*, Line::*};
+use self::{Direction::*, PieceType::*, PieceColor::*, PositiveNegative::*, Line::*, CastleType::*};
 
 // BitBoard type; each one of the 64 squares is on or off.
 type BitBoard = u64;
 
+#[derive(Clone)]
 // A chess position.
 pub struct Position {
     // Castling rights:
@@ -78,24 +79,6 @@ pub enum PieceColor {
     White,
     Black
 }
-
-// Types of moves.
-pub enum MoveType {
-    Quiet,
-    DoublePawnPush,
-    KsideCastle,
-    QsideCastle,
-    Capture,
-    EnPassantCapture,
-    KnightPromote,
-    BishopPromote,
-    RookPromote,
-    QueenPromote,
-    KnightPromoteCapture,
-    BishopPromoteCapture,
-    RookPromoteCapture,
-    QueenPromoteCapture
-}
 }
 
 impl Not for PieceColor {
@@ -116,13 +99,68 @@ impl Square {
 }
 
 // A chess move.
-pub struct Move {
-    move_type: MoveType,
+pub struct MoveQuiet {
     piece_type: PieceType,
     piece_color: PieceColor,
     from: Square,
     to: Square,
 }
+
+pub struct MoveCapture {
+    piece_type: PieceType,
+    piece_color: PieceColor,
+    cap_piece_type: PieceType,
+    from: Square,
+    to: Square,
+    cap_square: Square,
+}
+
+pub struct MovePromote {
+    piece_type: PieceType,
+    promote_type: PieceType,
+    piece_color: PieceColor,
+    from: Square,
+    to: Square
+}
+
+pub struct MovePromoteCapture {
+    piece_type: PieceType,
+    promote_type: PieceType,
+    piece_color: PieceColor,
+    from: Square,
+    to: Square,
+    cap_square: Square
+}
+
+enum CastleType {
+    CastleKingside,
+    CastleQueenside
+}
+
+pub struct MoveCastle {
+    piece_color: PieceColor,
+    from: Square,
+    to: Square,
+    castle_type: CastleType
+}
+
+pub enum Move {
+    Quiet(MoveQuiet),
+    DoublePawnPush(MoveQuiet),
+    KsideCastle(MoveCastle),
+    QsideCastle(MoveCastle),
+    Capture(MoveCapture),
+    EnPassantCapture(MoveCapture),
+    KnightPromote(MovePromote),
+    BishopPromote(MovePromote),
+    RookPromote(MovePromote),
+    QueenPromote(MovePromote),
+    KnightPromoteCapture(MovePromoteCapture),
+    BishopPromoteCapture(MovePromoteCapture),
+    RookPromoteCapture(MovePromoteCapture),
+    QueenPromoteCapture(MovePromoteCapture)
+}
+
 
 // A direction.
 #[derive(Clone)]
@@ -363,11 +401,28 @@ impl Position {
         let h2 = l2 | r2;
         (h1<<16) | (h1>>16) | (h2<<8) | (h2>>8)
     }
-    pub fn after_quiet_move(&self, m: Move) -> Self {
-        let mut new_pos = Self::new();
+    pub fn after_quiet_move(&self, m: MoveQuiet) -> Self {
+        let mut new_pos = self.clone();
         let from = Self::square_mask(m.from);
         let to = Self::square_mask(m.to);
-        new_pos[m.piece_type] &= !from;
+        let fromto = from ^ to;
+        new_pos[m.piece_type] ^= fromto;
+        new_pos[m.piece_color] ^= fromto;
+        new_pos
+    }
+    pub fn after_castle_move(&self, m: MoveQuiet) -> Self {
+        todo!()
+    }
+    pub fn after_capture_move(&self, m: MoveCapture) -> Self {
+        let mut new_pos = self.clone();
+        let from = Self::square_mask(m.from);
+        let to = Self::square_mask(m.to);
+        let cap = Self::square_mask(m.cap_square);
+        let fromto = from ^ to;
+        new_pos[m.piece_color] ^= fromto;
+        new_pos[m.piece_type] ^= fromto;
+        new_pos[m.cap_piece_type] ^= cap;
+        new_pos[!m.piece_color] ^= cap;
         new_pos
     }
 }
