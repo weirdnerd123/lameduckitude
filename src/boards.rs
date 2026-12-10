@@ -597,13 +597,13 @@ impl Position {
             0,
             "`find_piece` assumes that the square contains a piece."
         );
-        for i in 0..5 {
+        for i in 0..=5 {
             if self.by_type[i] & mask != 0 {
                 pt = PieceType::index(i);
                 break;
             }
         }
-        for i in 0..1 {
+        for i in 0..=2 {
             if self.by_color[i] & mask != 0 {
                 color = PieceColor::index(i);
                 break;
