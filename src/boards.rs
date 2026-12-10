@@ -386,6 +386,18 @@ impl Position {
     pub fn black_pawn_dbl_push_mask(mask: BitBoard) -> BitBoard {
         mask.multi_move_bitboard(&[Sout, Sout]) & 0x00000000FF000000
     }
+    pub fn pawn_push_mask(mask: BitBoard, clr: PieceColor) -> BitBoard {
+        match clr {
+            White => Self::white_pawn_single_push_mask(mask) | Self::white_pawn_dbl_push_mask(mask),
+            Black => Self::black_pawn_single_push_mask(mask) | Self::white_pawn_dbl_push_mask(mask)
+        }
+    }
+    pub fn pawn_attack_mask(mask: BitBoard, clr: PieceColor) -> BitBoard {
+        match clr {
+            White => Self::white_pawn_attack_mask(mask),
+            Black => Self::black_pawn_attack_mask(mask)
+        }
+    }
     pub fn knight_attacks_mask(mask: BitBoard) -> BitBoard {
         let l1 = (mask >> 1) & 0x7f7f7f7f7f7f7f7f;
         let l2 = (mask >> 2) & 0x3f3f3f3f3f3f3f3f;
@@ -568,6 +580,9 @@ impl Position {
         let ours = self[self.turn];
         let theirs = self[!self.turn];
         let pawns = SquareIter::from(ours & self[Pawn]).filter_active();
+        for sq in pawns {
+            
+        }
         todo!()
     }
 }

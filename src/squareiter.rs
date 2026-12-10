@@ -30,7 +30,7 @@ impl From<BitBoard> for SquareIter {
 }
 
 impl SquareIter {
-    pub fn filter_active(self) -> std::iter::Filter<SquareIter, impl FnMut(&(Square, bool)) -> bool> {
-        self.clone().filter(|x| x.1)
+    pub fn filter_active(self) -> std::iter::Map<std::iter::Filter<SquareIter, impl FnMut(&(Square, bool)) -> bool>, impl FnMut((Square, bool)) -> Square> {
+        self.clone().filter(|x| x.1).map(|x| x.0)
     }
 }
