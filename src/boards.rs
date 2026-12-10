@@ -622,8 +622,9 @@ impl Position {
             let attacks = Self::pawn_attack_mask(Self::square_mask(sq), self.turn) & theirs;
             let mut en_passant_attacks: BitBoard = 0;
             if let Some(x) = self.en_passant_file {
-                let rank_mask = 0x0101010101010101u64 << x;
-                en_passant_attacks = Self::pawn_attack_mask(Self::square_mask(sq), self.turn) & rank_mask;
+                let file_mask = 0x0101010101010101u64 << x;
+                en_passant_attacks = Self::pawn_attack_mask(Self::square_mask(sq), self.turn) & file_mask;
+                
             }
             moves.extend(SquareIter::from(pushes).filter_active().map(|x| {
                 Quiet(MoveQuiet {
@@ -644,8 +645,20 @@ impl Position {
                     cap_square: x,
                 })
             }));
+            moves.extend(SquareIter::from(attacks).filter_active().map(|x| {
+                Capture(MoveCapture { piece_type: Pawn, piece_color: !self.turn, cap_piece_type: Pawn, from: sq, to: x, cap_square: x.push(!self.turn) })
+            }))
         }
         moves
+    }
+}
+
+impl Square {
+    fn push(self, c: PieceColor) -> Self {
+        match c {
+            White => Self::index(self as usize + 8),
+            Black => Self::index(self as usize - 8)
+        }
     }
 }
 
