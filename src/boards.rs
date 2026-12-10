@@ -400,6 +400,12 @@ impl Position {
         let h2 = l2 | r2;
         (h1 << 16) | (h1 >> 16) | (h2 << 8) | (h2 >> 8)
     }
+    pub fn king_attacks_mask(mut mask: BitBoard) -> BitBoard {
+        let mut attacks = mask.multi_copy_bitboard(&[East, West]);
+        mask |= attacks;
+        attacks |= mask.multi_copy_bitboard(&[Nort, Sout]);
+        attacks
+    }
     pub fn move_square(&self, t: PieceType, c: PieceColor, fromsq: Square, tosq: Square) -> Self {
         let mut new_pos = self.clone();
         let from = Self::square_mask(fromsq);
@@ -448,6 +454,16 @@ impl Position {
         let kingto = Square::from_rank_file(rank, kingtofile);
         new_pos = new_pos.move_square(Rook, m.piece_color, rook, rookto);
         new_pos = new_pos.move_square(King, m.piece_color, king, kingto);
+        match m.piece_color {
+            White => {
+                new_pos.castle_rights[0] = false;
+                new_pos.castle_rights[1] = false;
+            }
+            Black => {
+                new_pos.castle_rights[2] = false;
+                new_pos.castle_rights[3] = false;
+            }
+        }
         new_pos
     }
     pub fn after_capture_move(&self, m: MoveCapture) -> Self {
@@ -521,7 +537,7 @@ impl MoveBitBoard for BitBoard {
         self | self.multi_move_bitboard(dirs)
     }
     fn multi_copy_bitboard(self, dirs: &[Direction]) -> Self {
-        let mut out = self;
+        let mut out = 0;
         for i in dirs {
             out |= self << i.get_ind();
         }
