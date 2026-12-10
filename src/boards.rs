@@ -583,14 +583,16 @@ impl Position {
         new_pos
     }
     pub fn gen_pseudo_legal_moves(&self) -> Vec<Move> {
-        let moves: Vec<Move> = Vec::new();
+        let mut moves: Vec<Move> = Vec::new();
         let ours = self[self.turn];
         let theirs = self[!self.turn];
         let pawns = SquareIter::from(ours & self[Pawn]).filter_active();
         for sq in pawns {
-            
+            let pushes = Self::pawn_push_mask(Self::square_mask(sq), self.turn) & !self.occupied();
+            let attacks = Self::pawn_attack_mask(Self::square_mask(sq), self.turn);
+            moves.extend(SquareIter::from(pushes).filter_active().map(|x| Quiet(MoveQuiet { piece_type: Pawn, piece_color: self.turn, from: sq, to: x })));
         }
-        todo!()
+        moves
     }
 }
 
