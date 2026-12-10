@@ -1,6 +1,6 @@
 mod boards;
 mod squareiter;
-use boards::{PieceColor, PieceType, Position, PrintBitboard, Square::*};
+use boards::{PieceColor, Position, PrintBitboard, Square::*};
 
 fn main() {
     let starting = Position::create_from_fen(String::from(
