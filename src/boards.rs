@@ -102,6 +102,7 @@ impl Square {
 }
 
 // A chess move.
+#[derive(Clone)]
 pub struct MoveQuiet {
     piece_type: PieceType,
     piece_color: PieceColor,
@@ -109,6 +110,7 @@ pub struct MoveQuiet {
     to: Square,
 }
 
+#[derive(Clone)]
 pub struct MoveCapture {
     piece_type: PieceType,
     piece_color: PieceColor,
@@ -118,6 +120,7 @@ pub struct MoveCapture {
     cap_square: Square,
 }
 
+#[derive(Clone)]
 pub struct MovePromote {
     piece_type: PieceType,
     promote_type: PieceType,
@@ -126,6 +129,7 @@ pub struct MovePromote {
     to: Square,
 }
 
+#[derive(Clone)]
 pub struct MovePromoteCapture {
     piece_type: PieceType,
     promote_type: PieceType,
@@ -136,12 +140,13 @@ pub struct MovePromoteCapture {
     cap_piece_type: PieceType,
 }
 
-#[derive(PartialEq)]
+#[derive(Clone, PartialEq)]
 pub enum CastleType {
     CastleKingside,
     CastleQueenside,
 }
 
+#[derive(Clone)]
 pub struct MoveCastle {
     piece_color: PieceColor,
     from: Square,
@@ -149,6 +154,7 @@ pub struct MoveCastle {
     castle_type: CastleType,
 }
 
+#[derive(Clone)]
 pub enum Move {
     Quiet(MoveQuiet),
     DoublePawnPush(MoveQuiet),
@@ -586,14 +592,18 @@ impl Position {
         let mask = Self::square_mask(sq);
         let mut color = White;
         let mut pt = King;
-        assert_ne!(self.occupied() & mask, 0, "`find_piece` assumes that the square contains a piece.");
+        assert_ne!(
+            self.occupied() & mask,
+            0,
+            "`find_piece` assumes that the square contains a piece."
+        );
         for i in 0..5 {
             if self.by_type[i] & mask != 0 {
                 pt = PieceType::index(i);
                 break;
             }
         }
-        for i  in 0..1 {
+        for i in 0..1 {
             if self.by_color[i] & mask != 0 {
                 color = PieceColor::index(i);
                 break;
