@@ -616,6 +616,7 @@ impl Position {
         let ours = self[self.turn];
         let theirs = self[!self.turn];
         let pawns = SquareIter::from(ours & self[Pawn]).filter_active();
+        let knights = SquareIter::from(ours & self[Knight]).filter_active();
         for sq in pawns {
             let pushes = Self::pawn_push_mask(Self::square_mask(sq), self.turn) & !self.occupied();
             // TODO: Add en-passant.
