@@ -1,5 +1,5 @@
 #![allow(dead_code)]
-use std::ops::{Index, Not};
+use std::ops::{Index, IndexMut, Not};
 use self::{Direction::*, PieceType::*, PieceColor::*, PositiveNegative::*, Line::*};
 
 // BitBoard type; each one of the 64 squares is on or off.
@@ -118,6 +118,8 @@ impl Square {
 // A chess move.
 pub struct Move {
     move_type: MoveType,
+    piece_type: PieceType,
+    piece_color: PieceColor,
     from: Square,
     to: Square,
 }
@@ -270,15 +272,18 @@ impl Position {
     fn char_represents_piece(c: char) -> bool {
         "kqrbnpKQRBNP".contains(c)
     }
-    pub fn create_from_fen(fen: String) -> Self {
-        let mut position = Position {
+    pub fn new() -> Self {
+        Position {
             castle_rights: [false; 4],
             en_passant_file: None,
             turn: White,
             half_move_clock: 0,
             by_color: [0; 2],
             by_type: [0; 6],
-        };
+        }
+    }
+    pub fn create_from_fen(fen: String) -> Self {
+        let mut position = Self::new();
         let fen_split: Vec<&str> = fen.split(' ').collect();
         let board: Vec<(usize, Vec<(usize, char)>)> = fen_split[0]
             .split('/')
@@ -358,6 +363,13 @@ impl Position {
         let h2 = l2 | r2;
         (h1<<16) | (h1>>16) | (h2<<8) | (h2>>8)
     }
+    pub fn after_quiet_move(&self, m: Move) -> Self {
+        let mut new_pos = Self::new();
+        let from = Self::square_mask(m.from);
+        let to = Self::square_mask(m.to);
+        new_pos[m.piece_type] &= !from;
+        new_pos
+    }
 }
 
 impl Index<PieceColor> for Position {
@@ -368,11 +380,23 @@ impl Index<PieceColor> for Position {
     }
 }
 
+impl IndexMut<PieceColor> for Position {
+    fn index_mut(&mut self, index: PieceColor) -> &mut Self::Output {
+        &mut self.by_color[index as usize]
+    }
+}
+
 impl Index<PieceType> for Position {
     type Output = BitBoard;
 
     fn index(&self, index: PieceType) -> &Self::Output {
         &self.by_type[index as usize]
+    }
+}
+
+impl IndexMut<PieceType> for Position {
+    fn index_mut(&mut self, index: PieceType) -> &mut Self::Output {
+        &mut self.by_type[index as usize]
     }
 }
 
