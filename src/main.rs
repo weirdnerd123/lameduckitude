@@ -11,9 +11,11 @@ fn main() {
         starting.after_move(i)[PieceColor::White].print_bitboard();
     }
     println!("{}", moves.len());
-    println!("{:#018x}", Position::square_masks(&[B8, C8, D8]))
+    println!("{:#018x}", Position::square_masks(&[B1, B2, B3, B4, B5, B6, B7, B8]))
     // 0x0000000000000060: White Kingside blockers.
     // 0x000000000000000e: White Queenside blockers.
     // 0x6000000000000000: Black Kingside blockers.
     // 0x0e00000000000000: Black Queenside blockers.
+    // 0x0101010101010101: A-file
+    // 0x0202020202020202: B-file
 }
