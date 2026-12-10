@@ -424,7 +424,31 @@ impl Position {
         new_pos
     }
     pub fn after_castle_move(&self, m: MoveCastle) -> Self {
-        todo!()
+        let mut new_pos = self.clone();
+        let rank = match m.piece_color {
+            White => 0,
+            Black => 7,
+        };
+        let rookfile = match m.castle_type {
+            CastleKingside => 7,
+            CastleQueenside => 0,
+        };
+        let rook = Square::from_rank_file(rank, rookfile);
+        let rooktofile = match m.castle_type {
+            CastleKingside => 5,
+            CastleQueenside => 3,
+        };
+        let rookto = Square::from_rank_file(rank, rooktofile);
+        let kingfile = 4;
+        let kingtofile = match m.castle_type {
+            CastleKingside => 6,
+            CastleQueenside => 2,
+        };
+        let king = Square::from_rank_file(rank, kingfile);
+        let kingto = Square::from_rank_file(rank, kingtofile);
+        new_pos = new_pos.move_square(Rook, m.piece_color, rook, rookto);
+        new_pos = new_pos.move_square(King, m.piece_color, king, kingto);
+        new_pos
     }
     pub fn after_capture_move(&self, m: MoveCapture) -> Self {
         let mut new_pos = self.clone();
