@@ -132,6 +132,7 @@ pub struct MovePromoteCapture {
     from: Square,
     to: Square,
     cap_square: Square,
+    cap_piece_type: PieceType,
 }
 
 #[derive(PartialEq)]
@@ -528,6 +529,20 @@ impl Position {
         new_pos[m.piece_type] ^= from;
         new_pos[m.piece_color] ^= fromto;
         new_pos[m.promote_type] ^= to;
+        new_pos
+    }
+    pub fn after_promote_capture_move(&self, m: MovePromoteCapture) -> Self {
+        let mut new_pos = self.clone();
+        let from = Self::square_mask(m.from);
+        let to = Self::square_mask(m.to);
+        let cap = Self::square_mask(m.cap_square);
+        let fromto = from ^ to;
+        new_pos.half_move_clock = 0;
+        new_pos[m.piece_type] ^= from;
+        new_pos[m.piece_color] ^= fromto;
+        new_pos[m.promote_type] ^= to;
+        new_pos[m.cap_piece_type] ^= cap;
+        new_pos[!m.piece_color] ^= cap;
         new_pos
     }
     // TODO: implement some variable changes, like turn or the en passant column in a main `after_move` function.
