@@ -402,7 +402,7 @@ impl Position {
     pub fn pawn_push_mask(mask: BitBoard, clr: PieceColor) -> BitBoard {
         match clr {
             White => Self::white_pawn_single_push_mask(mask) | Self::white_pawn_dbl_push_mask(mask),
-            Black => Self::black_pawn_single_push_mask(mask) | Self::white_pawn_dbl_push_mask(mask),
+            Black => Self::black_pawn_single_push_mask(mask) | Self::black_pawn_dbl_push_mask(mask),
         }
     }
     pub fn pawn_attack_mask(mask: BitBoard, clr: PieceColor) -> BitBoard {

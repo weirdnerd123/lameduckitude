@@ -8,7 +8,7 @@ fn main() {
     ));
     let moves = starting.gen_pseudo_legal_moves();
     for i in moves.clone() {
-        starting.after_move(i)[PieceColor::White].print_bitboard();
+        starting.after_move(i)[PieceColor::Black].print_bitboard();
     }
     println!("{}", moves.len());
     println!("{:#018x}", Position::square_masks(&[C1, C2, C3, C4, C5, C6, C7, C8]))
