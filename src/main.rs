@@ -2,8 +2,8 @@ mod boards;
 use boards::{PieceColor, PieceType, Position, PrintBitboard};
 
 fn main() {
-    let kings = Position::create_from_fen(String::from(
-        "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+    let starting = Position::create_from_fen(String::from(
+        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
     ));
-    (kings[PieceType::Pawn] & kings[PieceColor::White]).print_bitboard();
+    (Position::knight_attacks_mask(starting[PieceType::Knight] & starting[PieceColor::White]) & !starting[PieceColor::White]).print_bitboard();
 }
