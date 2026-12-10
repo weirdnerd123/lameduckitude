@@ -29,7 +29,7 @@ macro_rules! indexed_enum {
     ($(pub enum $name:ident {
         $($var:ident),*
     })*) => {$(
-        #[derive(Copy, Clone, Debug)]
+        #[derive(Copy, Clone, Debug, PartialEq)]
         pub enum $name {
             $($var),*
         }
@@ -408,9 +408,14 @@ impl Position {
         let fromto = from ^ to;
         new_pos[m.piece_type] ^= fromto;
         new_pos[m.piece_color] ^= fromto;
+        if m.piece_type == Pawn {
+            new_pos.half_move_clock = 0
+        } else {
+            new_pos.half_move_clock += 1
+        }
         new_pos
     }
-    pub fn after_castle_move(&self, m: MoveQuiet) -> Self {
+    pub fn after_castle_move(&self, m: MoveCastle) -> Self {
         todo!()
     }
     pub fn after_capture_move(&self, m: MoveCapture) -> Self {
