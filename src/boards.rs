@@ -469,8 +469,10 @@ impl Position {
                 White => 0,
                 Black => 7,
             };
-            if m.from == Square::from_rank_file(rank, 1) {
-                new_pos.set_castle_rights(m.piece_color, kside, qside);
+            if m.from == Square::from_rank_file(rank, 7) {
+                new_pos.set_kside_castle_rights(m.piece_color, false);
+            } else if m.from == Square::from_rank_file(rank, 1) {
+                new_pos.set_qside_castle_rights(m.piece_color, false);
             }
         }
         new_pos
