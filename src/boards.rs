@@ -582,6 +582,25 @@ impl Position {
         }
         new_pos
     }
+    fn find_piece(&self, sq: Square) -> (PieceColor, PieceType) {
+        let mask = Self::square_mask(sq);
+        let mut color = White;
+        let mut pt = King;
+        assert_ne!(self.occupied() & mask, 0, "`find_piece` assumes that the square contains a piece.");
+        for i in 0..5 {
+            if self.by_type[i] & mask != 0 {
+                pt = PieceType::index(i);
+                break;
+            }
+        }
+        for i  in 0..1 {
+            if self.by_color[i] & mask != 0 {
+                color = PieceColor::index(i);
+                break;
+            }
+        }
+        (color, pt)
+    }
     pub fn gen_pseudo_legal_moves(&self) -> Vec<Move> {
         let mut moves: Vec<Move> = Vec::new();
         let ours = self[self.turn];
@@ -600,10 +619,11 @@ impl Position {
                 })
             }));
             moves.extend(SquareIter::from(attacks).filter_active().map(|x| {
+                let (_, pt) = self.find_piece(x);
                 Capture(MoveCapture {
                     piece_type: Pawn,
                     piece_color: self.turn,
-                    cap_piece_type: todo!(),
+                    cap_piece_type: pt,
                     from: sq,
                     to: x,
                     cap_square: x,
