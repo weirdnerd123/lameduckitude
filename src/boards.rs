@@ -686,12 +686,15 @@ pub trait MoveBitBoard {
 
 impl MoveBitBoard for BitBoard {
     fn move_bitboard(self, dir: Direction) -> Self {
-        self << dir.get_ind()
+        match dir.get_ind().is_positive() {
+            true => self << dir.get_ind(),
+            false => self >> dir.get_ind().abs()
+        }
     }
     fn multi_move_bitboard(self, dir: &[Direction]) -> Self {
         let mut out = self;
         for i in dir {
-            out <<= i.get_ind();
+            out = out.move_bitboard(i.clone());
         }
         out
     }
@@ -701,12 +704,12 @@ impl MoveBitBoard for BitBoard {
     fn multi_copy_bitboard(self, dirs: &[Direction]) -> Self {
         let mut out = 0;
         for i in dirs {
-            out |= self << i.get_ind();
+            out |= self.move_bitboard(i.clone());
         }
         out
     }
     fn copy_bitboard(self, dir: Direction) -> Self {
-        self | (self << dir.get_ind())
+        self | self.move_bitboard(dir)
     }
 }
 

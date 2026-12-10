@@ -4,7 +4,7 @@ use boards::{PieceColor, Position, PrintBitboard, Square::*};
 
 fn main() {
     let starting = Position::create_from_fen(String::from(
-        "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+        "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
     ));
     let moves = starting.gen_pseudo_legal_moves();
     for i in moves.clone() {
