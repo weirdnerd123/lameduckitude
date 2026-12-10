@@ -1,5 +1,5 @@
 mod boards;
-use boards::{PieceColor, PieceType, Position, PrintBitboard, Square};
+use boards::{PieceColor, PieceType, Position, PrintBitboard};
 
 fn main() {
     let kings = Position::create_from_fen(String::from(

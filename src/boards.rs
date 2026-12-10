@@ -1,3 +1,4 @@
+#![allow(dead_code)]
 use std::ops::{Index, Not};
 
 // BitBoard type; each one of the 64 squares is on or off.
@@ -122,7 +123,7 @@ pub struct Move {
 
 // A direction.
 #[derive(Clone)]
-enum Direction {
+pub enum Direction {
     NoWe,
     Nort,
     NoEa,
@@ -133,7 +134,7 @@ enum Direction {
     SoEa,
 }
 
-enum Line {
+pub enum Line {
     Rank,
     File,
     Diagonal,
@@ -330,6 +331,15 @@ impl Position {
         position.half_move_clock = fen_split[4].parse::<u8>().unwrap();
         position
     }
+    fn white_pawn_attack_mask(sq: Square) -> BitBoard {
+        let mask = Self::square_mask(sq.clone());
+        mask.move_bitboard(Direction::NoWe).copy_bitboard(Direction::NoEa)
+    }
+    fn black_pawn_attack_mask(sq: Square) -> BitBoard {
+        let mask = Self::square_mask(sq.clone());
+        mask.move_bitboard(Direction::SoWe).copy_bitboard(Direction::SoEa)
+    }
+
 }
 
 impl Index<PieceColor> for Position {
@@ -350,6 +360,20 @@ impl Index<PieceType> for Position {
 
 pub trait PrintBitboard {
     fn print_bitboard(self);
+}
+
+pub trait MoveBitBoard {
+    fn move_bitboard(self, dir: Direction) -> Self;
+    fn copy_bitboard(self, dir: Direction) -> Self;
+}
+
+impl MoveBitBoard for BitBoard {
+    fn move_bitboard(self, dir: Direction) -> Self {
+        self << dir.get_ind()
+    }
+    fn copy_bitboard(self, dir: Direction) -> Self {
+        self | (self << dir.get_ind())
+    }
 }
 
 impl PrintBitboard for BitBoard {
