@@ -1,6 +1,8 @@
 #![allow(dead_code)]
+use self::{
+    CastleType::*, Direction::*, Line::*, PieceColor::*, PieceType::*, PositiveNegative::*,
+};
 use std::ops::{Index, IndexMut, Not};
-use self::{Direction::*, PieceType::*, PieceColor::*, PositiveNegative::*, Line::*, CastleType::*};
 
 // BitBoard type; each one of the 64 squares is on or off.
 type BitBoard = u64;
@@ -120,7 +122,7 @@ pub struct MovePromote {
     promote_type: PieceType,
     piece_color: PieceColor,
     from: Square,
-    to: Square
+    to: Square,
 }
 
 pub struct MovePromoteCapture {
@@ -129,19 +131,19 @@ pub struct MovePromoteCapture {
     piece_color: PieceColor,
     from: Square,
     to: Square,
-    cap_square: Square
+    cap_square: Square,
 }
 
 enum CastleType {
     CastleKingside,
-    CastleQueenside
+    CastleQueenside,
 }
 
 pub struct MoveCastle {
     piece_color: PieceColor,
     from: Square,
     to: Square,
-    castle_type: CastleType
+    castle_type: CastleType,
 }
 
 pub enum Move {
@@ -158,9 +160,8 @@ pub enum Move {
     KnightPromoteCapture(MovePromoteCapture),
     BishopPromoteCapture(MovePromoteCapture),
     RookPromoteCapture(MovePromoteCapture),
-    QueenPromoteCapture(MovePromoteCapture)
+    QueenPromoteCapture(MovePromoteCapture),
 }
-
 
 // A direction.
 #[derive(Clone)]
@@ -266,9 +267,7 @@ impl Position {
         let line_mask = Position::line_mask(sq, line);
         match negpos {
             PositiveNegative::Positive => line_mask & ((-2i64).cast_unsigned() << sq as u8),
-            PositiveNegative::Negative => {
-                line_mask & ((1i64.cast_unsigned() << sq as u8) - 1)
-            }
+            PositiveNegative::Negative => line_mask & ((1i64.cast_unsigned() << sq as u8) - 1),
         }
     }
     pub fn get_ray_attacks(&self, sq: Square, dir: Direction) -> BitBoard {
@@ -399,7 +398,16 @@ impl Position {
         let r2 = (mask << 2) & 0xfcfcfcfcfcfcfcfc;
         let h1 = l1 | r1;
         let h2 = l2 | r2;
-        (h1<<16) | (h1>>16) | (h2<<8) | (h2>>8)
+        (h1 << 16) | (h1 >> 16) | (h2 << 8) | (h2 >> 8)
+    }
+    pub fn move_square(&self, t: PieceType, c: PieceColor, fromsq: Square, tosq: Square) -> Self {
+        let mut new_pos = self.clone();
+        let from = Self::square_mask(fromsq);
+        let to = Self::square_mask(tosq);
+        let fromto = from ^ to;
+        new_pos[t] ^= fromto;
+        new_pos[c] ^= fromto;
+        new_pos
     }
     pub fn after_quiet_move(&self, m: MoveQuiet) -> Self {
         let mut new_pos = self.clone();
@@ -431,7 +439,7 @@ impl Position {
         new_pos[!m.piece_color] ^= cap;
         new_pos
     }
-    // TODO: implement some variable changes, like turn or the en passant column in a main `after_move` function
+    // TODO: implement some variable changes, like turn or the en passant column in a main `after_move` function.
 }
 
 impl Index<PieceColor> for Position {
