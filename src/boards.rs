@@ -344,10 +344,10 @@ impl Position {
         mask.move_bitboard(Sout)
     }
     pub fn white_pawn_dbl_push_mask(mask: BitBoard) -> BitBoard {
-        mask.move_bitboard(Nort).move_bitboard(Nort) & 0x000000FF00000000
+        mask.multi_move_bitboard(&[Nort, Nort]) & 0x000000FF00000000
     }
     pub fn black_pawn_dbl_push_mask(mask: BitBoard) -> BitBoard {
-        mask.move_bitboard(Sout).move_bitboard(Sout) & 0x00000000FF000000
+        mask.multi_move_bitboard(&[Sout, Sout]) & 0x00000000FF000000
     }
 }
 
@@ -373,7 +373,9 @@ pub trait PrintBitboard {
 
 pub trait MoveBitBoard {
     fn move_bitboard(self, dir: Direction) -> Self;
-    fn multi_move_bitboard(self, dirs: [Direction]) -> Self;
+    fn multi_move_bitboard(self, dirs: &[Direction]) -> Self;
+    fn copy_multi_move_bitboard(self, dirs: &[Direction]) -> Self;
+    fn multi_copy_bitboard(self, dirs: &[Direction]) -> Self;
     fn copy_bitboard(self, dir: Direction) -> Self;
 }
 
@@ -381,10 +383,20 @@ impl MoveBitBoard for BitBoard {
     fn move_bitboard(self, dir: Direction) -> Self {
         self << dir.get_ind()
     }
-    fn multi_move_bitboard(self, dir: [Direction]) -> Self {
+    fn multi_move_bitboard(self, dir: &[Direction]) -> Self {
         let mut out = self;
-        for i in dir.into_iter() {
+        for i in dir {
             out <<= i.get_ind();
+        }
+        out
+    }
+    fn copy_multi_move_bitboard(self, dirs: &[Direction]) -> Self {
+        self | self.multi_move_bitboard(dirs)
+    }
+    fn multi_copy_bitboard(self, dirs: &[Direction]) -> Self {
+        let mut out = self;
+        for i in dirs {
+            out |= self << i.get_ind();
         }
         out
     }
