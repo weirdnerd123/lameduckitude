@@ -134,7 +134,8 @@ pub struct MovePromoteCapture {
     cap_square: Square,
 }
 
-enum CastleType {
+#[derive(PartialEq)]
+pub enum CastleType {
     CastleKingside,
     CastleQueenside,
 }
@@ -406,6 +407,39 @@ impl Position {
         attacks |= mask.multi_copy_bitboard(&[Nort, Sout]);
         attacks
     }
+    pub fn get_castle_rights(&self, c: PieceColor, t: CastleType) -> bool {
+        if c == White {
+            if t == CastleKingside {
+                self.castle_rights[0]
+            } else {
+                self.castle_rights[1]
+            }
+        } else {
+            if t == CastleKingside {
+                self.castle_rights[2]
+            } else {
+                self.castle_rights[3]
+            }
+        }
+    }
+    pub fn set_castle_rights(&mut self, c: PieceColor, kside: bool, qside: bool) {
+        match c {
+            White => {
+                self.castle_rights[0] = kside;
+                self.castle_rights[1] = qside;
+            }
+            Black => {
+                self.castle_rights[2] = kside;
+                self.castle_rights[3] = qside;
+            }
+        }
+    }
+    pub fn set_kside_castle_rights(&mut self, c: PieceColor, rights: bool) {
+        self.set_castle_rights(c, rights, self.get_castle_rights(c, CastleQueenside));
+    }
+    pub fn set_qside_castle_rights(&mut self, c: PieceColor, rights: bool) {
+        self.set_castle_rights(c, self.get_castle_rights(c, CastleKingside), rights);
+    }
     pub fn move_square(&self, t: PieceType, c: PieceColor, fromsq: Square, tosq: Square) -> Self {
         let mut new_pos = self.clone();
         let from = Self::square_mask(fromsq);
@@ -426,6 +460,18 @@ impl Position {
             new_pos.half_move_clock = 0
         } else {
             new_pos.half_move_clock += 1
+        }
+        if m.piece_type == King {
+            new_pos.set_castle_rights(m.piece_color, false, false);
+        }
+        if m.piece_type == Rook {
+            let rank = match m.piece_color {
+                White => 0,
+                Black => 7,
+            };
+            if m.from == Square::from_rank_file(rank, 1) {
+                new_pos.set_castle_rights(m.piece_color, kside, qside);
+            }
         }
         new_pos
     }
@@ -454,16 +500,7 @@ impl Position {
         let kingto = Square::from_rank_file(rank, kingtofile);
         new_pos = new_pos.move_square(Rook, m.piece_color, rook, rookto);
         new_pos = new_pos.move_square(King, m.piece_color, king, kingto);
-        match m.piece_color {
-            White => {
-                new_pos.castle_rights[0] = false;
-                new_pos.castle_rights[1] = false;
-            }
-            Black => {
-                new_pos.castle_rights[2] = false;
-                new_pos.castle_rights[3] = false;
-            }
-        }
+        new_pos.set_castle_rights(m.piece_color, false, false);
         new_pos
     }
     pub fn after_capture_move(&self, m: MoveCapture) -> Self {
