@@ -102,7 +102,7 @@ impl Square {
 }
 
 // A chess move.
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct MoveQuiet {
     piece_type: PieceType,
     piece_color: PieceColor,
@@ -110,7 +110,7 @@ pub struct MoveQuiet {
     to: Square,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct MoveCapture {
     piece_type: PieceType,
     piece_color: PieceColor,
@@ -120,7 +120,7 @@ pub struct MoveCapture {
     cap_square: Square,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct MovePromote {
     piece_type: PieceType,
     promote_type: PieceType,
@@ -129,7 +129,7 @@ pub struct MovePromote {
     to: Square,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct MovePromoteCapture {
     piece_type: PieceType,
     promote_type: PieceType,
@@ -140,13 +140,13 @@ pub struct MovePromoteCapture {
     cap_piece_type: PieceType,
 }
 
-#[derive(Clone, PartialEq)]
+#[derive(Clone, PartialEq, Debug)]
 pub enum CastleType {
     CastleKingside,
     CastleQueenside,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct MoveCastle {
     piece_color: PieceColor,
     from: Square,
@@ -154,7 +154,7 @@ pub struct MoveCastle {
     castle_type: CastleType,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum Move {
     Quiet(MoveQuiet),
     DoublePawnPush(MoveQuiet),
@@ -375,7 +375,7 @@ impl Position {
         }
         for i in fen_split[3].chars() {
             if let Some(x) = i.to_digit(10) {
-                position.en_passant_file = Some(x as u8);
+                position.en_passant_file = Some((x as u8)-1);
             }
         }
         position.half_move_clock = fen_split[4].parse::<u8>().unwrap();
@@ -622,9 +622,9 @@ impl Position {
             let attacks = Self::pawn_attack_mask(Self::square_mask(sq), self.turn) & theirs;
             let mut en_passant_attacks: BitBoard = 0;
             if let Some(x) = self.en_passant_file {
-                let file_mask = 0x0101010101010101u64 << x;
-                en_passant_attacks = Self::pawn_attack_mask(Self::square_mask(sq), self.turn) & file_mask;
-                
+                let file_mask = 0x0101010101010101u64 >> x;
+                en_passant_attacks =
+                    Self::pawn_attack_mask(Self::square_mask(sq), self.turn) & file_mask;
             }
             moves.extend(SquareIter::from(pushes).filter_active().map(|x| {
                 Quiet(MoveQuiet {
@@ -645,9 +645,20 @@ impl Position {
                     cap_square: x,
                 })
             }));
-            moves.extend(SquareIter::from(attacks).filter_active().map(|x| {
-                Capture(MoveCapture { piece_type: Pawn, piece_color: !self.turn, cap_piece_type: Pawn, from: sq, to: x, cap_square: x.push(!self.turn) })
-            }))
+            moves.extend(
+                SquareIter::from(en_passant_attacks)
+                    .filter_active()
+                    .map(|x| {
+                        Capture(MoveCapture {
+                            piece_type: Pawn,
+                            piece_color: self.turn,
+                            cap_piece_type: Pawn,
+                            from: sq,
+                            to: x,
+                            cap_square: x.push(!self.turn),
+                        })
+                    }),
+            );
         }
         moves
     }
@@ -657,7 +668,7 @@ impl Square {
     fn push(self, c: PieceColor) -> Self {
         match c {
             White => Self::index(self as usize + 8),
-            Black => Self::index(self as usize - 8)
+            Black => Self::index(self as usize - 8),
         }
     }
 }
@@ -706,7 +717,7 @@ impl MoveBitBoard for BitBoard {
     fn move_bitboard(self, dir: Direction) -> Self {
         match dir.get_ind().is_positive() {
             true => self << dir.get_ind(),
-            false => self >> dir.get_ind().abs()
+            false => self >> dir.get_ind().abs(),
         }
     }
     fn multi_move_bitboard(self, dir: &[Direction]) -> Self {
