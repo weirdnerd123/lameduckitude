@@ -331,17 +331,23 @@ impl Position {
         position.half_move_clock = fen_split[4].parse::<u8>().unwrap();
         position
     }
-    fn white_pawn_attack_mask(sq: Square) -> BitBoard {
-        let mask = Self::square_mask(sq);
+    pub fn white_pawn_attack_mask(mask: BitBoard) -> BitBoard {
         mask.move_bitboard(NoWe).copy_bitboard(NoEa)
     }
-    fn black_pawn_attack_mask(sq: Square) -> BitBoard {
-        let mask = Self::square_mask(sq);
+    pub fn black_pawn_attack_mask(mask: BitBoard) -> BitBoard {
         mask.move_bitboard(SoWe).copy_bitboard(SoEa)
     }
-    fn white_pawn_single_push_mask(sq: Square) -> BitBoard {
-        let mask = Self::square_mask(sq);
+    pub fn white_pawn_single_push_mask(mask: BitBoard) -> BitBoard {
         mask.move_bitboard(Nort)
+    }
+    pub fn black_pawn_single_push_mask(mask: BitBoard) -> BitBoard {
+        mask.move_bitboard(Sout)
+    }
+    pub fn white_pawn_dbl_push_mask(mask: BitBoard) -> BitBoard {
+        mask.move_bitboard(Nort).move_bitboard(Nort)
+    }
+    pub fn black_pawn_dbl_push_mask(mask: BitBoard) -> BitBoard {
+        mask.move_bitboard(Sout).move_bitboard(Sout)
     }
 }
 
