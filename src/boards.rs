@@ -282,6 +282,13 @@ impl Position {
     pub fn square_mask(sq: Square) -> BitBoard {
         (1 as u64) << (sq as u64)
     }
+    pub fn square_masks(sqs: &[Square]) -> BitBoard {
+        let mut out = 0;
+        for i in sqs {
+            out |= Self::square_mask(i.clone());
+        }
+        out
+    }
     fn get_type_color_from_char(c: char) -> (PieceType, PieceColor) {
         let clr = c.is_lowercase();
         let pct = c.to_lowercase().collect::<Vec<char>>()[0];

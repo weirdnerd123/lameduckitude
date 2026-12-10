@@ -9,5 +9,5 @@ fn main() {
     (Position::knight_attacks_mask(starting[PieceType::Knight] & starting[PieceColor::White])
         & !starting[PieceColor::White])
         .print_bitboard();
-    println!("{:x}", Position::square_mask(A1))
+    println!("{:x}", Position::square_masks(&[F1, G1]))
 }
