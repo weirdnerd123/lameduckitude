@@ -424,12 +424,14 @@ impl Position {
         let to = Self::square_mask(m.to);
         let cap = Self::square_mask(m.cap_square);
         let fromto = from ^ to;
+        new_pos.half_move_clock = 0;
         new_pos[m.piece_color] ^= fromto;
         new_pos[m.piece_type] ^= fromto;
         new_pos[m.cap_piece_type] ^= cap;
         new_pos[!m.piece_color] ^= cap;
         new_pos
     }
+    // TODO: implement some variable changes, like turn or the en passant column in a main `after_move` function
 }
 
 impl Index<PieceColor> for Position {
