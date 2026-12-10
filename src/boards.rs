@@ -373,12 +373,20 @@ pub trait PrintBitboard {
 
 pub trait MoveBitBoard {
     fn move_bitboard(self, dir: Direction) -> Self;
+    fn multi_move_bitboard(self, dirs: [Direction]) -> Self;
     fn copy_bitboard(self, dir: Direction) -> Self;
 }
 
 impl MoveBitBoard for BitBoard {
     fn move_bitboard(self, dir: Direction) -> Self {
         self << dir.get_ind()
+    }
+    fn multi_move_bitboard(self, dir: [Direction]) -> Self {
+        let mut out = self;
+        for i in dir.into_iter() {
+            out <<= i.get_ind();
+        }
+        out
     }
     fn copy_bitboard(self, dir: Direction) -> Self {
         self | (self << dir.get_ind())
