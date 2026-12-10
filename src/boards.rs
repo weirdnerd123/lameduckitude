@@ -1,5 +1,6 @@
 #![allow(dead_code)]
 use std::ops::{Index, Not};
+use self::{Direction::*, PieceType::*, PieceColor::*, PositiveNegative::*, Line::*};
 
 // BitBoard type; each one of the 64 squares is on or off.
 type BitBoard = u64;
@@ -27,7 +28,7 @@ macro_rules! indexed_enum {
     ($(pub enum $name:ident {
         $($var:ident),*
     })*) => {$(
-        #[derive(Clone, Debug)]
+        #[derive(Copy, Clone, Debug)]
         pub enum $name {
             $($var),*
         }
@@ -102,8 +103,8 @@ impl Not for PieceColor {
 
     fn not(self) -> Self::Output {
         match self {
-            PieceColor::White => PieceColor::Black,
-            PieceColor::Black => PieceColor::White,
+            White => Black,
+            Black => White,
         }
     }
 }
@@ -150,19 +151,18 @@ impl Direction {
     fn get_ind(&self) -> i8 {
         // Get the bit-index offset of each direction.
         match self {
-            Direction::NoWe => 7,
-            Direction::Nort => 8,
-            Direction::NoEa => 9,
-            Direction::West => -1,
-            Direction::East => 1,
-            Direction::SoWe => -9,
-            Direction::Sout => -8,
-            Direction::SoEa => -7,
+            NoWe => 7,
+            Nort => 8,
+            NoEa => 9,
+            West => -1,
+            East => 1,
+            SoWe => -9,
+            Sout => -8,
+            SoEa => -7,
         }
     }
     fn get_negative_positive_line(&self) -> (PositiveNegative, Line) {
         // Get whether a direction is negative or positive, and what line it's a part of.
-        use self::{Direction::*, Line::*, PositiveNegative::*};
         match self {
             West => (Negative, Rank),
             East => (Positive, Rank),
@@ -179,7 +179,7 @@ impl Direction {
 impl Position {
     pub fn occupied(&self) -> BitBoard {
         // Get a bitboard of all occupied squares.
-        self[PieceColor::White] | self[PieceColor::Black]
+        self[White] | self[Black]
     }
     pub fn piece_type_mask(&self, t: PieceType) -> BitBoard {
         self.by_type[t as usize]
@@ -198,7 +198,7 @@ impl Position {
     pub fn diag_mask(sq: Square) -> BitBoard {
         // A mask that has everything in the same diagonal as a square.
         let maindia: u64 = 0x8040201008040201;
-        let diag: i32 = (8 * (sq.clone() as u8 & 7) - (sq.clone() as u8 & 56)).into();
+        let diag: i32 = (8 * (sq as u8 & 7) - (sq as u8 & 56)).into();
         let nort: i32 = -diag & (diag >> 31);
         let sout: i32 = diag & (-diag >> 31);
         (maindia >> sout) << nort
@@ -206,7 +206,7 @@ impl Position {
     pub fn anti_diag_mask(sq: Square) -> BitBoard {
         // A mask that has everything in the same anti-diagonal as a square.
         let maindia: u64 = 0x0102040810204080;
-        let diag: i32 = (56 - 8 * (sq.clone() as u8 & 7) - (sq.clone() as u8 & 56)).into();
+        let diag: i32 = (56 - 8 * (sq as u8 & 7) - (sq as u8 & 56)).into();
         let nort: i32 = -diag & (diag >> 31);
         let sout: i32 = diag & (-diag >> 31);
         (maindia >> sout) << nort
@@ -223,11 +223,11 @@ impl Position {
     pub fn ray_mask(sq: Square, dir: Direction) -> BitBoard {
         // A mask that has everything in the same ray as a square (sq), with a direction (dir).
         let (negpos, line) = dir.get_negative_positive_line();
-        let line_mask = Position::line_mask(sq.clone(), line);
+        let line_mask = Position::line_mask(sq, line);
         match negpos {
-            PositiveNegative::Positive => line_mask & ((-2i64).cast_unsigned() << sq.clone() as u8),
+            PositiveNegative::Positive => line_mask & ((-2i64).cast_unsigned() << sq as u8),
             PositiveNegative::Negative => {
-                line_mask & ((1i64.cast_unsigned() << sq.clone() as u8) - 1)
+                line_mask & ((1i64.cast_unsigned() << sq as u8) - 1)
             }
         }
     }
@@ -253,17 +253,17 @@ impl Position {
         let pct = c.to_lowercase().collect::<Vec<char>>()[0];
         (
             match pct {
-                'k' => PieceType::King,
-                'q' => PieceType::Queen,
-                'r' => PieceType::Rook,
-                'b' => PieceType::Bishop,
-                'n' => PieceType::Knight,
-                'p' => PieceType::Pawn,
+                'k' => King,
+                'q' => Queen,
+                'r' => Rook,
+                'b' => Bishop,
+                'n' => Knight,
+                'p' => Pawn,
                 _ => todo!(),
             },
             match clr {
-                true => PieceColor::Black,
-                false => PieceColor::White,
+                true => Black,
+                false => White,
             },
         )
     }
@@ -274,7 +274,7 @@ impl Position {
         let mut position = Position {
             castle_rights: [false; 4],
             en_passant_file: None,
-            turn: PieceColor::White,
+            turn: White,
             half_move_clock: 0,
             by_color: [0; 2],
             by_type: [0; 6],
@@ -304,14 +304,14 @@ impl Position {
                 let sq = Square::from_rank_file(ranki, filei);
                 if Self::char_represents_piece(ch) {
                     let (t, c) = Self::get_type_color_from_char(ch);
-                    position.by_color[c as usize] |= Self::square_mask(sq.clone());
-                    position.by_type[t as usize] |= Self::square_mask(sq.clone());
+                    position.by_color[c as usize] |= Self::square_mask(sq);
+                    position.by_type[t as usize] |= Self::square_mask(sq);
                 }
             }
         }
         position.turn = match fen_split[1].chars().next().unwrap() {
-            'w' => PieceColor::White,
-            'b' => PieceColor::Black,
+            'w' => White,
+            'b' => Black,
             _ => panic!(),
         };
         for i in fen_split[2].chars() {
@@ -332,14 +332,17 @@ impl Position {
         position
     }
     fn white_pawn_attack_mask(sq: Square) -> BitBoard {
-        let mask = Self::square_mask(sq.clone());
-        mask.move_bitboard(Direction::NoWe).copy_bitboard(Direction::NoEa)
+        let mask = Self::square_mask(sq);
+        mask.move_bitboard(NoWe).copy_bitboard(NoEa)
     }
     fn black_pawn_attack_mask(sq: Square) -> BitBoard {
-        let mask = Self::square_mask(sq.clone());
-        mask.move_bitboard(Direction::SoWe).copy_bitboard(Direction::SoEa)
+        let mask = Self::square_mask(sq);
+        mask.move_bitboard(SoWe).copy_bitboard(SoEa)
     }
-
+    fn white_pawn_single_push_mask(sq: Square) -> BitBoard {
+        let mask = Self::square_mask(sq);
+        mask.move_bitboard(Nort)
+    }
 }
 
 impl Index<PieceColor> for Position {
