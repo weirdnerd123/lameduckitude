@@ -332,10 +332,10 @@ impl Position {
         position
     }
     pub fn white_pawn_attack_mask(mask: BitBoard) -> BitBoard {
-        mask.move_bitboard(NoWe).copy_bitboard(NoEa)
+        mask.multi_copy_bitboard(&[NoWe, NoEa])
     }
     pub fn black_pawn_attack_mask(mask: BitBoard) -> BitBoard {
-        mask.move_bitboard(SoWe).copy_bitboard(SoEa)
+        mask.multi_copy_bitboard(&[SoWe, SoEa])
     }
     pub fn white_pawn_single_push_mask(mask: BitBoard) -> BitBoard {
         mask.move_bitboard(Nort)
