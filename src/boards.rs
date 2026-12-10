@@ -589,13 +589,24 @@ impl Position {
         let pawns = SquareIter::from(ours & self[Pawn]).filter_active();
         for sq in pawns {
             let pushes = Self::pawn_push_mask(Self::square_mask(sq), self.turn) & !self.occupied();
-            let attacks = Self::pawn_attack_mask(Self::square_mask(sq), self.turn);
+            // TODO: Add en-passant.
+            let attacks = Self::pawn_attack_mask(Self::square_mask(sq), self.turn) & theirs;
             moves.extend(SquareIter::from(pushes).filter_active().map(|x| {
                 Quiet(MoveQuiet {
                     piece_type: Pawn,
                     piece_color: self.turn,
                     from: sq,
                     to: x,
+                })
+            }));
+            moves.extend(SquareIter::from(attacks).filter_active().map(|x| {
+                Capture(MoveCapture {
+                    piece_type: Pawn,
+                    piece_color: self.turn,
+                    cap_piece_type: todo!(),
+                    from: sq,
+                    to: x,
+                    cap_square: x,
                 })
             }));
         }
