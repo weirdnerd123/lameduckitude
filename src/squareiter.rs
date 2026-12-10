@@ -1,6 +1,7 @@
 use crate::boards::{Square, BitBoard};
 use std::iter::Iterator;
 
+#[derive(Copy, Clone)]
 pub struct SquareIter {
     data: BitBoard,
     cur: u8

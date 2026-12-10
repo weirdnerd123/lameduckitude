@@ -566,10 +566,7 @@ impl Position {
     pub fn gen_pseudo_legal_moves(&self) -> Vec<Move> {
         let ours = self[self.turn];
         let theirs = self[!self.turn];
-        let pawns: SquareIter = self[Pawn].try_into().unwrap();
-        for (s, b) in pawns {
-            println!("{:?}, {:?}", s, b);
-        }
+        let pawns = SquareIter::try_from(ours & self[Pawn]).unwrap().filter(|x| x.1);
         todo!()
     }
 }
