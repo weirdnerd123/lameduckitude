@@ -9,5 +9,9 @@ fn main() {
     (Position::knight_attacks_mask(starting[PieceType::Knight] & starting[PieceColor::White])
         & !starting[PieceColor::White])
         .print_bitboard();
-    println!("{:x}", Position::square_masks(&[F1, G1]))
+    println!("{:#018x}", Position::square_masks(&[B8, C8, D8]))
+    // 0x0000000000000060: White Kingside blockers.
+    // 0x000000000000000e: White Queenside blockers.
+    // 0x6000000000000000: Black Kingside blockers.
+    // 0x0e00000000000000: Black Queenside blockers.
 }
