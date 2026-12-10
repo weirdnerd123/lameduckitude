@@ -3,9 +3,10 @@ use self::{
     CastleType::*, Direction::*, Line::*, Move::*, PieceColor::*, PieceType::*, PositiveNegative::*,
 };
 use std::ops::{Index, IndexMut, Not};
+use crate::squareiter::SquareIter;
 
 // BitBoard type; each one of the 64 squares is on or off.
-type BitBoard = u64;
+pub type BitBoard = u64;
 
 #[derive(Clone)]
 // A chess position.
@@ -561,6 +562,15 @@ impl Position {
             }
         }
         new_pos
+    }
+    pub fn gen_pseudo_legal_moves(&self) -> Vec<Move> {
+        let ours = self[self.turn];
+        let theirs = self[!self.turn];
+        let pawns: SquareIter = self[Pawn].try_into().unwrap();
+        for (s, b) in pawns {
+            println!("{:?}, {:?}", s, b);
+        }
+        todo!()
     }
 }
 
