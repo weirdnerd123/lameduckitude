@@ -1,6 +1,6 @@
 #![allow(dead_code)]
 use self::{
-    CastleType::*, Direction::*, Line::*, PieceColor::*, PieceType::*, PositiveNegative::*,
+    CastleType::*, Direction::*, Line::*, Move::*, PieceColor::*, PieceType::*, PositiveNegative::*,
 };
 use std::ops::{Index, IndexMut, Not};
 
@@ -151,18 +151,10 @@ pub struct MoveCastle {
 pub enum Move {
     Quiet(MoveQuiet),
     DoublePawnPush(MoveQuiet),
-    KsideCastle(MoveCastle),
-    QsideCastle(MoveCastle),
+    Castle(MoveCastle),
     Capture(MoveCapture),
-    EnPassantCapture(MoveCapture),
-    KnightPromote(MovePromote),
-    BishopPromote(MovePromote),
-    RookPromote(MovePromote),
-    QueenPromote(MovePromote),
-    KnightPromoteCapture(MovePromoteCapture),
-    BishopPromoteCapture(MovePromoteCapture),
-    RookPromoteCapture(MovePromoteCapture),
-    QueenPromoteCapture(MovePromoteCapture),
+    Promote(MovePromote),
+    PromoteCapture(MovePromoteCapture),
 }
 
 // A direction.
@@ -545,7 +537,31 @@ impl Position {
         new_pos[!m.piece_color] ^= cap;
         new_pos
     }
-    // TODO: implement some variable changes, like turn or the en passant column in a main `after_move` function.
+    pub fn after_move(&self, m: Move) -> Self {
+        let mut new_pos = self.clone();
+        new_pos.turn = !self.turn;
+        new_pos.en_passant_file = None;
+        match m {
+            Quiet(x) => {
+                new_pos = new_pos.after_quiet_move(x);
+            }
+            DoublePawnPush(x) => {
+                new_pos.en_passant_file = Some(x.to as u8 & 7);
+                new_pos = new_pos.after_quiet_move(x);
+            }
+            Castle(x) => {
+                new_pos = new_pos.after_castle_move(x);
+            }
+            Capture(x) => {
+                new_pos = new_pos.after_capture_move(x);
+            }
+            Promote(x) => new_pos = new_pos.after_promote_move(x),
+            PromoteCapture(x) => {
+                new_pos = new_pos.after_promote_capture_move(x);
+            }
+        }
+        new_pos
+    }
 }
 
 impl Index<PieceColor> for Position {
