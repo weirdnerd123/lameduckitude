@@ -375,7 +375,7 @@ impl Position {
         }
         for i in fen_split[3].chars() {
             if let Some(x) = i.to_digit(10) {
-                position.en_passant_file = Some((x as u8)-1);
+                position.en_passant_file = Some((x as u8) - 1);
             }
         }
         position.half_move_clock = fen_split[4].parse::<u8>().unwrap();
